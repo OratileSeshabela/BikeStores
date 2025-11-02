@@ -1,0 +1,362 @@
+﻿@using PagedList.Mvc;
+@using PagedList;
+@using System.Linq;
+@model BikeStores.ViewModels.HomeIndexVM
+@{
+    ViewBag.Title = "Bike Store Home";
+    var stores = ViewBag.Stores as SelectList ?? new SelectList(new List<SelectListItem>());
+    var managers = ViewBag.Managers as SelectList ?? new SelectList(new List<SelectListItem>());
+}
+<div class="container-fluid">
+    <h1 class="text-center mb-4"><i class="fa fa-home"></i> Bike Store Home</h1>
+
+    <!-- STAFF -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa fa-users"></i> Staff</h5>
+            <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+                <i class="fa fa-plus"></i> Add
+            </button>
+
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>First</th>
+                        <th>Last</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Store</th>
+                        <th>Manager</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.StaffPaged.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted">No staff found.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var s in Model.StaffPaged)
+                        {
+                            <tr>
+                                <td>@s.FirstName</td>
+                                <td>@s.LastName</td>
+                                <td>@s.Email</td>
+                                <td>@s.Phone</td>
+                                <td>@s.StoreName</td>
+                                <td>@s.ManagerName</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-container mt-3">
+            @Html.PagedListPager(
+                Model.StaffPaged,
+                page => Url.Action("Index", new { staffPage = page }),
+                new PagedListRenderOptions
+                {
+                    DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+                    DisplayLinkToLastPage = PagedListDisplayMode.Always,
+                    DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+                    DisplayLinkToNextPage = PagedListDisplayMode.Always,
+                    MaximumPageNumbersToDisplay = 5,
+                    UlElementClasses = new[] { "pagination", "justify-content-center" },
+                    LiElementClasses = new[] { "page-item" },
+
+                })
+        </div>
+
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa fa-user-friends"></i> Customers</h5>
+            <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+                <i class="fa fa-plus"></i> Add
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>First</th>
+                        <th>Last</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>City</th>
+                        <th>State</th>
+                        <th>Zip</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.CustomersPaged == null || !Model.CustomersPaged.Any())
+                    {
+                        <tr><td colspan="7" class="text-center text-muted">No customers found.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var c in Model.CustomersPaged)
+                        {
+                            <tr>
+                                <td>@c.FirstName</td>
+                                <td>@c.LastName</td>
+                                <td>@c.Email</td>
+                                <td>@c.Phone</td>
+                                <td>@c.City</td>
+                                <td>@c.State</td>
+                                <td>@c.ZipCode</td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+
+            </table>
+        </div>
+        <div class="pagination-container mt-3">
+            @Html.PagedListPager(
+                Model.CustomersPaged,
+                page => Url.Action("Index", new { customerPage = page }),
+                new PagedListRenderOptions
+                {
+                    DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+                    DisplayLinkToLastPage = PagedListDisplayMode.Always,
+                    DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+                    DisplayLinkToNextPage = PagedListDisplayMode.Always,
+                    MaximumPageNumbersToDisplay = 5,
+                    UlElementClasses = new[] { "pagination", "justify-content-center" },
+                    LiElementClasses = new[] { "page-item" },
+
+                })
+        </div>
+
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa fa-bicycle"></i> Products</h5>
+            <form class="form-inline" method="get">
+
+                <input type="hidden" name="staffPage" value="@ViewBag.StaffPage" />
+                <input type="hidden" name="customerPage" value="@ViewBag.CustomerPage" />
+
+                @Html.DropDownList("brandId", (SelectList)ViewBag.Brands, "All Brands", new { @class = "form-control mr-2 mb-2" })
+                @Html.DropDownList("categoryId", (SelectList)ViewBag.Categories, "All Categories", new { @class = "form-control mr-2 mb-2" })
+
+                <button type="submit" class="btn btn-light mb-2 mr-2">
+                    <i class="fa fa-filter"></i> Filter
+                </button>
+                <a href="@Url.Action("Index")" class="btn btn-outline-light mb-2">
+                    <i class="fa fa-times"></i> Clear
+                </a>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Year</th>
+                        <th class="text-right">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.ProductsPaged.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted">No products found.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var p in Model.ProductsPaged)
+                        {
+                            var imgPath = Url.Content(ViewBag.ImagePath + (p.Brand ?? "placeholder").Replace(" ", "_") + ".jpeg");
+                            <tr>
+                                <td>
+                                    <img src="@p.ImagePath"
+                                         alt="@p.Name"
+                                         class="img-thumbnail"
+                                         style="width:90px; height:70px; object-fit:cover;" />
+                                </td>
+
+                                <td>@p.Name</td>
+                                <td>@p.Brand</td>
+                                <td>@p.Category</td>
+                                <td>@p.ModelYear</td>
+                                <td class="text-right">R @p.Price.ToString("N2")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+
+            </table>
+        </div>
+        <div class="pagination-container mt-3">
+            @Html.PagedListPager(
+                Model.ProductsPaged,
+                page => Url.Action("Index", new { productPage = page }),
+                new PagedListRenderOptions
+                {
+                    DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+                    DisplayLinkToLastPage = PagedListDisplayMode.Always,
+                    DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+                    DisplayLinkToNextPage = PagedListDisplayMode.Always,
+                    MaximumPageNumbersToDisplay = 5,
+                    UlElementClasses = new[] { "pagination", "justify-content-center" },
+                    LiElementClasses = new[] { "page-item" },
+
+                })
+        </div>
+        <div class="text-center">
+            @Html.PagedListPager(Model.ProductsPaged,
+                page => Url.Action("Index", new
+                    {
+                        productPage = page,
+                    staffPage = ViewBag.StaffPage ?? 1,
+                    customerPage = ViewBag.CustomerPage ?? 1,
+                    brandId = ViewBag.CurrentBrandId,
+                    categoryId = ViewBag.CurrentCategoryId
+                }))
+        </div>
+    </div>
+
+    <!-- ====================== ADD STAFF MODAL ====================== -->
+    <div class="modal fade" id="addStaffModal" tabindex="-1" aria-labelledby="addStaffLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="addStaffLabel"><i class="fa fa-user-plus"></i> Add Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <form method="post" action="@Url.Action("CreateStaff","Home")">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">First Name</label>
+                                <input name="FirstName" class="form-control" required />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Last Name</label>
+                                <input name="LastName" class="form-control" required />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input name="Email" type="email" class="form-control" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone</label>
+                                <input name="Phone" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Store</label>
+                            @Html.DropDownListFor(m => m.StoreId, (SelectList)ViewBag.StoreList, "Select Store", new { @class = "form-select" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Manager</label>
+                            @Html.DropDownListFor(m => m.ManagerId, (SelectList)ViewBag.ManagerList, "Select Manager", new { @class = "form-select" })
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa fa-times"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-save"></i> Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================== ADD CUSTOMER MODAL ====================== -->
+    <div class="modal fade" id="addCustomerModal" tabindex="-1" aria-labelledby="addCustomerLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="addCustomerLabel"><i class="fa fa-user"></i> Add Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <form method="post" action="@Url.Action("CreateCustomer","Home")">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">First Name</label>
+                                <input name="FirstName" class="form-control" required />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Last Name</label>
+                                <input name="LastName" class="form-control" required />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input name="Email" type="email" class="form-control" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone</label>
+                                <input name="Phone" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Street</label>
+                            <input name="Street" class="form-control" />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">City</label>
+                                <input name="City" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">State</label>
+                                <input name="State" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Zip Code</label>
+                                <input name="ZipCode" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa fa-times"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa fa-save"></i> Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("_AddStaffModal", new BikeStores.ViewModels.StaffVM())
+@Html.Partial("_AddCustomerModal")
+@*@Html.Partial("_AddProductModal", new BikeStores.ViewModels.StaffVM())*@
+

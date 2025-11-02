@@ -1,0 +1,72 @@
+﻿@model BikeStores.Models.customer
+
+@using (Html.BeginForm("Create", "Customers", FormMethod.Post, new { @class = "needs-validation" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+        <div class="col-md-6 mb-3">
+            <label for="first_name" class="form-label">First Name <span class="text-danger">*</span></label>
+            @Html.TextBoxFor(m => m.first_name, new { @class = "form-control", placeholder = "Enter first name", required = "required" })
+            @Html.ValidationMessageFor(m => m.first_name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label for="last_name" class="form-label">Last Name <span class="text-danger">*</span></label>
+            @Html.TextBoxFor(m => m.last_name, new { @class = "form-control", placeholder = "Enter last name", required = "required" })
+            @Html.ValidationMessageFor(m => m.last_name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+            @Html.TextBoxFor(m => m.email, new { @class = "form-control", placeholder = "email@example.com", type = "email", required = "required" })
+            @Html.ValidationMessageFor(m => m.email, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label for="phone" class="form-label">Phone</label>
+            @Html.TextBoxFor(m => m.phone, new { @class = "form-control", placeholder = "(123) 456-7890" })
+            @Html.ValidationMessageFor(m => m.phone, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-12 mb-3">
+            <label for="street" class="form-label">Street Address</label>
+            @Html.TextBoxFor(m => m.street, new { @class = "form-control", placeholder = "123 Main Street" })
+            @Html.ValidationMessageFor(m => m.street, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label for="city" class="form-label">City</label>
+            @Html.TextBoxFor(m => m.city, new { @class = "form-control", placeholder = "City" })
+            @Html.ValidationMessageFor(m => m.city, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label for="state" class="form-label">State</label>
+            @Html.TextBoxFor(m => m.state, new { @class = "form-control", placeholder = "State" })
+            @Html.ValidationMessageFor(m => m.state, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label for="zip_code" class="form-label">Zip Code</label>
+            @Html.TextBoxFor(m => m.zip_code, new { @class = "form-control", placeholder = "12345" })
+            @Html.ValidationMessageFor(m => m.zip_code, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-12">
+            <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fa fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fa fa-save"></i> Create Customer
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>

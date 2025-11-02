@@ -1,0 +1,54 @@
+﻿/* Global form/card styling */
+/*.form-card {
+    max-width: 700px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+}
+
+    .form-card h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-weight: 600;
+    }
+
+.form-control, .form-select {
+    border-radius: 8px;
+    padding: 10px;
+    font-size: .95rem;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background: #007bff;
+    border-color: #007bff;
+}
+
+    .btn-primary:hover {
+        background: #0069d9;
+        border-color: #0062cc;
+    }
+
+.btn-secondary {
+    background: #6c757d;
+    border-color: #6c757d;
+}
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        border-color: #545b62;
+    }
+
+.text-danger {
+    font-size: .85rem;
+}
+
+.d-flex.justify-content-center {
+    gap: 10px;
+}*/

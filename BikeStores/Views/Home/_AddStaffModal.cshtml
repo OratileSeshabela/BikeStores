@@ -1,0 +1,39 @@
+﻿@model BikeStores.ViewModels.StaffVM
+
+@{
+    var stores = ViewBag.Stores as SelectList ?? new SelectList(new List<SelectListItem>());
+    var managers = ViewBag.Managers as SelectList ?? new SelectList(new List<SelectListItem>());
+}
+<div class="modal fade" id="addStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Add Staff</h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <form method="post" action="@Url.Action("CreateStaff","Home")">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group col-md-6"><label>First name</label><input name="FirstName" class="form-control" required /></div>
+                        <div class="form-group col-md-6"><label>Last name</label><input name="LastName" class="form-control" required /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6"><label>Email</label><input name="Email" type="email" class="form-control" /></div>
+                        <div class="form-group col-md-6"><label>Phone</label><input name="Phone" class="form-control" /></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Store</label>
+                        @Html.DropDownListFor(m => m.StoreId, (SelectList)ViewBag.StoreList, "Select Store", new { @class = "form-control" })
+                    </div>
+
+                    <div class="form-group">
+                        <label>Manager</label>
+                        @Html.DropDownListFor(m => m.ManagerId, (SelectList)ViewBag.ManagerList, "Select Manager", new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" data-dismiss="modal" type="button">Cancel</button><button class="btn btn-primary" type="submit">Save</button></div>
+            </form>
+        </div>
+    </div>
+</div>

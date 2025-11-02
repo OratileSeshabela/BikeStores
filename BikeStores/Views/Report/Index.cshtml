@@ -1,0 +1,264 @@
+﻿@using Newtonsoft.Json
+@model BikeStores.ViewModels.ReportVM
+@{
+    ViewBag.Title = "Analytics & Reports";
+    var type = Model?.ReportType ?? "popular";
+
+    // Pre-serialize for Chart.js safely
+    var jsonPopular = Model?.Popular != null ? JsonConvert.SerializeObject(Model.Popular) : "[]";
+    var jsonSales = Model?.Sales != null ? JsonConvert.SerializeObject(Model.Sales) : "[]";
+    var jsonCustomers = Model?.Customers != null ? JsonConvert.SerializeObject(Model.Customers) : "[]";
+    var jsonStaffs = Model?.Staffs != null ? JsonConvert.SerializeObject(Model.Staffs) : "[]";
+    var jsonStores = Model?.Stores != null ? JsonConvert.SerializeObject(Model.Stores) : "[]";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<div class="container-fluid">
+    <h1 class="mb-4 text-center text-primary"><i class="fa fa-chart-line"></i> Report </h1>
+
+    <!-- Selector -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white"><strong>Select a Report</strong></div>
+        <div class="card-body text-center">
+            <div class="btn-group btn-group-lg flex-wrap">
+                <a class="btn @(type=="popular"?"btn-primary":"btn-outline-primary")" href="@Url.Action("Index", new { reportType="popular" })"><i class="fa fa-fire"></i> Popular Products</a>
+                <a class="btn @(type=="sales"?"btn-primary":"btn-outline-primary")" href="@Url.Action("Index", new { reportType="sales" })"><i class="fa fa-chart-line"></i> Sales Timeline</a>
+                <a class="btn @(type=="customer"?"btn-primary":"btn-outline-primary")" href="@Url.Action("Index", new { reportType="customer" })"><i class="fa fa-trophy"></i> Top Customers</a>
+                <a class="btn @(type=="staff"?"btn-primary":"btn-outline-primary")" href="@Url.Action("Index", new { reportType="staff" })"><i class="fa fa-user-tie"></i> Staff</a>
+                <a class="btn @(type=="store"?"btn-primary":"btn-outline-primary")" href="@Url.Action("Index", new { reportType="store" })"><i class="fa fa-store"></i> Stores</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart & Table -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white text-center">
+            <strong>
+                @(type=="popular" ? "Top 10 Popular Products"
+                  : type=="sales" ? "Sales Timeline"
+                  : type=="customer" ? "Top Customers"
+                  : type=="staff" ? "Staff Performance"
+                  : "Store Performance")
+            </strong>
+        </div>
+        <div class="card-body">
+            <div class="mb-4" style="height:380px;">
+                <canvas id="analyticsChart"></canvas>
+            </div>
+
+            @* Reuse same table logic safely *@
+            @{
+                IEnumerable<object> rows = null;
+                string[] headers = new string[0];
+
+                if (type == "popular" && Model?.Popular != null) { rows = Model.Popular; headers = new[] { "Product", "Brand", "Category", "Units", "Revenue" }; }
+                else if (type == "sales" && Model?.Sales != null) { rows = Model.Sales; headers = new[] { "Date", "Orders", "Quantity", "Revenue" }; }
+                else if (type == "customer" && Model?.Customers != null) { rows = Model.Customers; headers = new[] { "Name", "Email", "Orders", "Revenue" }; }
+                else if (type == "staff" && Model?.Staffs != null) { rows = Model.Staffs; headers = new[] { "Name", "Email", "Sales", "Revenue" }; }
+                else if (type == "store" && Model?.Stores != null) { rows = Model.Stores; headers = new[] { "Store", "Location", "Orders", "Revenue" }; }
+            }
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            @foreach (var h in headers)
+                            {
+                                <th>@h</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (rows == null || !rows.Cast<object>().Any())
+                        {
+                            <tr><td colspan="@headers.Length" class="text-center text-muted">No data found.</td></tr>
+                        }
+                        else if (type == "popular")
+                        {
+                            foreach (var r in Model.Popular)
+                            {
+                                <tr><td>@r.Product</td><td>@r.Brand</td><td>@r.Category</td><td>@r.Units</td><td>@r.Revenue.ToString("C")</td></tr>
+                            }
+                        }
+                        else if (type == "sales")
+                        {
+                            foreach (var r in Model.Sales)
+                            {
+                                <tr><td>@r.Date.ToString("yyyy-MM-dd")</td><td>@r.Orders</td><td>@r.Quantity</td><td>@r.Revenue.ToString("C")</td></tr>
+                            }
+                        }
+                        else if (type == "customer")
+                        {
+                            foreach (var r in Model.Customers)
+                            {
+                                <tr><td>@r.Name</td><td>@r.Email</td><td>@r.Orders</td><td>@r.Revenue.ToString("C")</td></tr>
+                            }
+                        }
+                        else if (type == "staff")
+                        {
+                            foreach (var r in Model.Staffs)
+                            {
+                                <tr><td>@r.Name</td><td>@r.Email</td><td>@r.Sales</td><td>@r.Revenue.ToString("C")</td></tr>
+                            }
+                        }
+                        else if (type == "store")
+                        {
+                            foreach (var r in Model.Stores)
+                            {
+                                <tr><td>@r.Store</td><td>@r.Location</td><td>@r.Orders</td><td>@r.Revenue.ToString("C")</td></tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export / Archive -->
+    <div class="card mb-5 shadow-sm">
+        <div class="card-header bg-dark text-white"><strong>Export & Archive</strong></div>
+        <div class="card-body">
+            <form id="exportForm" class="form-inline mb-4">
+                <input class="form-control mr-2" id="fileName" placeholder="report_name" />
+                <select class="form-control mr-2" id="fileType">
+                    <option value=".pdf">PDF</option>
+                    <option value=".xlsx">Excel</option>
+                </select>
+                <button type="button" class="btn btn-success" onclick="window.saveReport()"><i class="fa fa-download"></i> Save</button>
+            </form>
+
+            <h5><i class="fa fa-folder-open"></i> Archived Files</h5>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="thead-light"><tr><th>File</th><th>Created</th><th>Description</th><th></th></tr></thead>
+                    <tbody>
+                        @if (!(Model?.Archive?.Any() ?? false))
+                        {
+                            <tr><td colspan="4" class="text-center text-muted">No archived files.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var a in Model.Archive)
+                            {
+                                var id = a.FileName.Replace(".", "_");
+                                <tr>
+                                    <td>@a.FileName</td>
+                                    <td>@a.Created.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td><span id="notes_@id">@a.Notes</span></td>
+                                    <td class="text-right">
+                                        <a href="@Url.Action("Download", new { fileName = a.FileName })" class="btn btn-sm btn-outline-primary"><i class="fa fa-download"></i></a>
+                                        <button class="btn btn-sm btn-outline-warning" onclick="window.editNotes('@a.FileName')"><i class="fa fa-pen"></i></button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="window.deleteFile('@a.FileName')"><i class="fa fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notes Modal -->
+<div class="modal fade" id="notesModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title"><i class="fa fa-edit"></i> Edit Descriptions</h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="notesFile" />
+                <textarea id="notesText" class="form-control" rows="6" style="resize:vertical"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-warning" onclick="window.saveNotes()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+    (function() {
+        const reportType = '@type';
+        const ctx = document.getElementById('analyticsChart');
+        let chartData = [];
+
+        if (reportType === "popular") chartData = @Html.Raw(jsonPopular);
+        else if (reportType === "sales") chartData = @Html.Raw(jsonSales);
+        else if (reportType === "customer") chartData = @Html.Raw(jsonCustomers);
+        else if (reportType === "staff") chartData = @Html.Raw(jsonStaffs);
+        else chartData = @Html.Raw(jsonStores);
+
+        if (ctx && chartData.length > 0) {
+            const labels = chartData.map(r => r.Product || r.Date || r.Name || r.Store);
+            const data = chartData.map(r => r.Revenue);
+            const type = (reportType === "sales") ? "line" : (reportType === "popular" ? "pie" : "bar");
+
+            new Chart(ctx, {
+                type: type,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Revenue",
+                        data: data,
+                        backgroundColor: ['#007bff','#28a745','#ffc107','#17a2b8','#6f42c1','#e83e8c','#20c997','#fd7e14'],
+                        borderWidth: 1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: (reportType === "customer" || reportType === "staff" || reportType === "store") ? 'y' : 'x',
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // Export / Delete / Notes - Define as global functions
+        window.saveReport = function() {
+            $.post('@Url.Action("SaveReport")', {
+                reportType: reportType,
+                fileType: $('#fileType').val(),
+                fileName: $('#fileName').val()
+            }, function(r) {
+                alert(r.message);
+                if(r.success) location.reload();
+            });
+        };
+
+        window.deleteFile = function(f) {
+            if(!confirm('Delete this file?')) return;
+            $.post('@Url.Action("Delete")', {
+                fileName: f
+            }, function(r) {
+                alert(r.message);
+                if(r.success) location.reload();
+            });
+        };
+
+        window.editNotes = function(f) {
+            $('#notesFile').val(f);
+            const id = f.replace(/\./g, '_');
+            $('#notesText').val($('#notes_' + id).text());
+            $('#notesModal').modal('show');
+        };
+
+        window.saveNotes = function() {
+            $.post('@Url.Action("SaveNotes")', {
+                fileName: $('#notesFile').val(),
+                notes: $('#notesText').val()
+            }, function(r) {
+                alert(r.message);
+                if(r.success) location.reload();
+            });
+        };
+    })();
+    </script>
+}

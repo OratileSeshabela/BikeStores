@@ -1,0 +1,65 @@
+﻿@model IEnumerable<BikeStores.Models.staff>
+
+<table class="table table-striped table-hover mb-0 align-middle">
+    <thead class="table-primary">
+        <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Store</th>
+            <th>Manager</th>
+            <th>Status</th>
+            <th class="text-center">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.first_name</td>
+                    <td>@s.last_name</td>
+                    <td>@s.email</td>
+                    <td>@s.phone</td>
+                    <td>@(s.store?.store_name ?? "-")</td>
+                    <td>@(s.staff1 != null ? s.staff1.first_name + " " + s.staff1.last_name : "-")</td>
+                    <td>
+                        @if (s.active == 1)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </td>
+                    <td class="text-center">
+                        <a href="@Url.Action("Edit", "Staffs", new { id = s.staff_id })"
+                           class="btn btn-sm btn-outline-primary me-1"
+                           title="Edit">
+                            <i class="fa fa-pen"></i>
+                        </a>
+                        <a href="@Url.Action("Details", "Staffs", new { id = s.staff_id })"
+                           class="btn btn-sm btn-outline-info me-1"
+                           title="Details">
+                            <i class="fa fa-eye"></i>
+                        </a>
+                        <a href="@Url.Action("Delete", "Staffs", new { id = s.staff_id })"
+                           class="btn btn-sm btn-outline-danger"
+                           title="Delete">
+                            <i class="fa fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="8" class="text-center text-muted">No staff records found</td>
+            </tr>
+        }
+    </tbody>
+</table>

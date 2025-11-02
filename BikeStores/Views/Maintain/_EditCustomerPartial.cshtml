@@ -1,0 +1,62 @@
+﻿@model BikeStores.ViewModels.CustomerVM
+
+<div class="modal fade" id="editCustomerModal" tabindex="-1" aria-labelledby="editCustomerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="editCustomerModalLabel">
+                    <i class="fa fa-user-pen"></i> Edit Customer
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            @using (Html.BeginForm("UpdateCustomer", "Maintain", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    @Html.HiddenFor(m => m.Id, new { id = "CustomerId" })
+
+                    <div class="mb-3">
+                        <label class="form-label">First Name</label>
+                        @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", id = "C_FirstName" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", id = "C_LastName" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", id = "C_Email" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", id = "C_Phone" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">City</label>
+                        @Html.TextBoxFor(m => m.City, new { @class = "form-control", id = "C_City" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">State</label>
+                        @Html.TextBoxFor(m => m.State, new { @class = "form-control", id = "C_State" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Zip Code</label>
+                        @Html.TextBoxFor(m => m.ZipCode, new { @class = "form-control", id = "C_Zip" })
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Save</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

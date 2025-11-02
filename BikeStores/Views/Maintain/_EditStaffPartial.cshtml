@@ -1,0 +1,79 @@
+﻿@model BikeStores.ViewModels.StaffVM
+
+<div class="modal fade" id="editStaffModal" tabindex="-1" aria-labelledby="editStaffModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editStaffModalLabel">
+                    <i class="fa fa-user-pen"></i> Edit Staff
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            @using (Html.BeginForm("UpdateStaff", "Maintain", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    @Html.HiddenFor(m => m.Id, new { id = "StaffId" })
+
+                    <div class="mb-3">
+                        <label class="form-label">First Name</label>
+                        @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", id = "FirstName" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", id = "LastName" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", id = "Email" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", id = "Phone" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Store</label>
+                        @Html.DropDownListFor(
+                          m => m.StoreId,
+                          ViewBag.StoreList != null
+                            ? new SelectList(ViewBag.StoreList, "store_id", "store_name", Model?.StoreId)
+                            : Enumerable.Empty<SelectListItem>(),
+                          "Select Store",
+                          new { @class = "form-select", id = "StoreId" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Manager</label>
+                        @Html.DropDownListFor(
+                          m => m.ManagerId,
+                          ViewBag.ManagerList != null
+                            ? new SelectList(ViewBag.ManagerList, "staff_id", "first_name", Model?.ManagerId)
+                            : Enumerable.Empty<SelectListItem>(),
+                          "Select Manager",
+                          new { @class = "form-select", id = "ManagerId" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        @Html.DropDownListFor(m => m.IsActive,
+                          new List<SelectListItem> {
+                            new SelectListItem{ Text="Active", Value="true" },
+                            new SelectListItem{ Text="Inactive", Value="false" }
+                          },
+                          new { @class = "form-select", id = "Active" })
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
